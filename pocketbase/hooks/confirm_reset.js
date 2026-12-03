@@ -3,7 +3,9 @@ routerAdd('POST', '/backend/v1/confirm-reset', (e) => {
   const token = body.token
   const password = body.password
   try {
-    const payload = $security.parseJWT(token, $secrets.get('PB_SUPERUSER_TOKEN') || 'fallback')
+    const secret = $os.getenv('PB_SUPERUSER_TOKEN')
+    if (!secret) throw new Error('PB_SUPERUSER_TOKEN não configurado')
+    const payload = $security.parseJWT(token, secret)
     if (payload.type !== 'reset') throw new Error('invalid token type')
 
     const user = $app.findRecordById('users', payload.id)
