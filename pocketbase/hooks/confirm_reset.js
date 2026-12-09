@@ -3,8 +3,16 @@ routerAdd('POST', '/backend/v1/confirm-reset', (e) => {
   const token = body.token
   const password = body.password
   try {
+    // Única chave aceita: a variável de ambiente. Sem ela, a redefinição não é concluída.
     const secret = $os.getenv('PB_SUPERUSER_TOKEN')
-    if (!secret) throw new Error('PB_SUPERUSER_TOKEN não configurado')
+    if (
+      typeof secret !== 'string' ||
+      secret.trim() === '' ||
+      typeof token !== 'string' ||
+      token === ''
+    ) {
+      throw new Error('Token inválido ou expirado')
+    }
     const payload = $security.parseJWT(token, secret)
     if (payload.type !== 'reset') throw new Error('invalid token type')
 

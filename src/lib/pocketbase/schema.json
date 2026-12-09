@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T12:26:52.426Z",
+  "generatedAt": "2026-12-09T18:07:38.225Z",
   "collections": [
     {
       "name": "users",
@@ -539,11 +539,11 @@
       "name": "contacts",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != ''",
-        "view": "@request.auth.id != ''",
+        "list": "@request.auth.id != '' && @request.auth.role = 'Admin'",
+        "view": "@request.auth.id != '' && @request.auth.role = 'Admin'",
         "create": "",
-        "update": "@request.auth.id != ''",
-        "delete": "@request.auth.id != ''"
+        "update": "@request.auth.id != '' && @request.auth.role = 'Admin'",
+        "delete": "@request.auth.id != '' && @request.auth.role = 'Admin'"
       },
       "fields": [
         {
@@ -598,11 +598,11 @@
       "name": "contact_messages",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != ''",
-        "view": "@request.auth.id != ''",
+        "list": "@request.auth.id != '' && @request.auth.role = 'Admin'",
+        "view": "@request.auth.id != '' && @request.auth.role = 'Admin'",
         "create": "",
-        "update": "@request.auth.id != ''",
-        "delete": "@request.auth.id != ''"
+        "update": "@request.auth.id != '' && @request.auth.role = 'Admin'",
+        "delete": "@request.auth.id != '' && @request.auth.role = 'Admin'"
       },
       "fields": [
         {
