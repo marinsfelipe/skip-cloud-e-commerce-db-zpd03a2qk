@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T18:07:38.225Z",
+  "generatedAt": "2026-12-14T13:55:30.450Z",
   "collections": [
     {
       "name": "users",
@@ -541,7 +541,7 @@
       "apiRules": {
         "list": "@request.auth.id != '' && @request.auth.role = 'Admin'",
         "view": "@request.auth.id != '' && @request.auth.role = 'Admin'",
-        "create": "",
+        "create": "@request.auth.id != ''",
         "update": "@request.auth.id != '' && @request.auth.role = 'Admin'",
         "delete": "@request.auth.id != '' && @request.auth.role = 'Admin'"
       },
@@ -600,7 +600,7 @@
       "apiRules": {
         "list": "@request.auth.id != '' && @request.auth.role = 'Admin'",
         "view": "@request.auth.id != '' && @request.auth.role = 'Admin'",
-        "create": "",
+        "create": "@request.auth.id != ''",
         "update": "@request.auth.id != '' && @request.auth.role = 'Admin'",
         "delete": "@request.auth.id != '' && @request.auth.role = 'Admin'"
       },
