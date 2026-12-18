@@ -10,6 +10,14 @@ import { Link } from 'react-router-dom'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import pb from '@/lib/pocketbase/client'
 
+type AnalyticsSummary = {
+  totalViews: number
+  totalClicks: number
+  dailyCounts: { date: string; views: number; clicks: number }[]
+  recentEvents: { event_type: string; path: string; element_label: string; created: string }[]
+  recentLimit: number
+}
+
 export default function Dashboard() {
   const [stats, setStats] = useState({
     products: 0,
@@ -25,6 +33,7 @@ export default function Dashboard() {
     topPages: { path: string; count: number }[]
     topElements: { label: string; count: number }[]
     chartData: { date: string; views: number; clicks: number }[]
+    recentLimit: number
     loading: boolean
   }>({
     totalViews: 0,
@@ -32,6 +41,7 @@ export default function Dashboard() {
     topPages: [],
     topElements: [],
     chartData: [],
+    recentLimit: 0,
     loading: true,
   })
 
@@ -51,33 +61,14 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
-        const [viewsRes, clicksRes, recentRecords] = await Promise.all([
-          pb.collection('site_analytics').getList(1, 1, { filter: "event_type='page_view'" }),
-          pb.collection('site_analytics').getList(1, 1, { filter: "event_type='click'" }),
-          pb.collection('site_analytics').getList(1, 1000, { sort: '-created' }),
-        ])
-
-        const items = recentRecords.items
+        const summary = (await pb.send('/backend/v1/analytics/dashboard-summary', {
+          method: 'GET',
+        })) as AnalyticsSummary
 
         const pagesMap = new Map<string, number>()
         const elementsMap = new Map<string, number>()
-        const dateMap = new Map<string, { views: number; clicks: number }>()
 
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date()
-          d.setDate(d.getDate() - i)
-          const dateStr = d.toISOString().split('T')[0]
-          dateMap.set(dateStr, { views: 0, clicks: 0 })
-        }
-
-        items.forEach((item) => {
-          const dateStr = item.created.split(' ')[0]
-          if (dateMap.has(dateStr)) {
-            const current = dateMap.get(dateStr)!
-            if (item.event_type === 'page_view') current.views++
-            if (item.event_type === 'click') current.clicks++
-          }
-
+        summary.recentEvents.forEach((item) => {
           if (item.event_type === 'page_view' && item.path) {
             pagesMap.set(item.path, (pagesMap.get(item.path) || 0) + 1)
           }
@@ -96,20 +87,19 @@ export default function Dashboard() {
           .sort((a, b) => b.count - a.count)
           .slice(0, 10)
 
-        const chartData = Array.from(dateMap.entries())
-          .sort((a, b) => a[0].localeCompare(b[0]))
-          .map(([date, st]) => ({
-            date: date.split('-').slice(1).join('/'),
-            views: st.views,
-            clicks: st.clicks,
-          }))
+        const chartData = summary.dailyCounts.map((day) => ({
+          date: day.date.split('-').slice(1).join('/'),
+          views: day.views,
+          clicks: day.clicks,
+        }))
 
         setAnalytics({
-          totalViews: viewsRes.totalItems,
-          totalClicks: clicksRes.totalItems,
+          totalViews: summary.totalViews,
+          totalClicks: summary.totalClicks,
           topPages,
           topElements,
           chartData,
+          recentLimit: summary.recentLimit,
           loading: false,
         })
       } catch (err) {
@@ -391,6 +381,13 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
+
+          {!analytics.loading && (
+            <p className="text-xs text-muted-foreground">
+              Totais exatos. Páginas e elementos mais acessados são aproximados, calculados sobre os
+              últimos {analytics.recentLimit} eventos.
+            </p>
+          )}
         </TabsContent>
       </Tabs>
     </div>
